@@ -1,0 +1,15 @@
+node_modules/
+core/src/contracts/*/generated/
+win32/app/src/contracts/*/generated/
+win32/app/src/bootstrap/generated/
+core/src/shared/i18n/generated/
+coverage/
+*.log
+!core/test/data/**/*.log
+# 开发手册的生成内容只供 fcdev.cn 站点（site 的构建脚本写入），Ember 内置帮助只有使用手册
+help/api/
+help/fcdev/
+help/.vitepress/cache/
+help/.vitepress/.temp/
+# edgeone CLI 部署时写的项目关联记录，本机生成物
+.edgeone/

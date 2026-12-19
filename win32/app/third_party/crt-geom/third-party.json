@@ -1,0 +1,13 @@
+{
+  "name": "CRT-Geom（CRT-interlaced）",
+  "version": "libretro glsl-shaders master（2026-12）",
+  "authors": [
+    "cgwg",
+    "Themaister",
+    "DOLLS"
+  ],
+  "license": "GPL-2.0-or-later",
+  "licenseFile": "LICENSE",
+  "homepage": "https://github.com/libretro/glsl-shaders/blob/master/crt/shaders/crt-geom.glsl",
+  "usage": "运行画面“显像管（曲面）”电视效果（platform/display/screen.hlsl 的 crtMain 与 shared/screen/crt-geometry.*）用 HLSL 重新编写的该着色器：弧形屏幕的几何变换与圆角、Lanczos 横向插值、随颜色变化的扫描线光束、荧光点与伽马处理；按该许可的“或以后版本”条款，与 Ember 一起以 GPL-3.0 分发；本目录只放许可声明，不含该项目的源码"
+}

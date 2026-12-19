@@ -1,0 +1,87 @@
+{
+  "$comment": "modem 模块：调制解调器的电话线与状态。电话线经 TCP 连到电话局程序，设置保存在用户数据目录的 config/modem.json；调制解调器本身是裕兴手柄口 2 上的设备（见 machines 模块的端口），状态取自正在运行的主机。规则见 docs/14-调制解调器与联网.md。",
+  "module": "modem",
+  "types": {
+    "LineSetting": {
+      "type": "object",
+      "description": "电话线的设置。",
+      "properties": {
+        "host": { "type": "string", "minLength": 1, "maxLength": 253, "description": "电话局程序的地址（主机名或 IPv4 地址）" },
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535, "description": "电话局程序的端口" }
+      },
+      "required": ["host", "port"]
+    },
+    "LineStatus": {
+      "type": "object",
+      "description": "电话线的连接状态。",
+      "properties": {
+        "state": { "type": "string", "enum": ["stopped", "connecting", "registered", "rejected", "disconnected"], "description": "stopped 没有设置电话线，connecting 正在连接，registered 已登记（线路可用），rejected 电话局拒绝了登记，disconnected 没有连上或连接断了（5 秒后重连）" },
+        "reason": { "type": "string", "description": "没有连上或被拒绝的原因；没有原因时没有这一项" },
+        "number": { "type": "string", "description": "电话局分配给本线的号码；只在 registered 时有" }
+      },
+      "required": ["state"]
+    }
+  },
+  "requests": {
+    "getLine": {
+      "description": "读取电话线的设置、默认设置与连接状态。",
+      "params": { "type": "object", "properties": {}, "required": [] },
+      "result": {
+        "type": "object",
+        "properties": {
+          "line": { "$ref": "#/types/LineSetting", "description": "电话线的设置；没有设置时没有这一项。从来没有保存过设置时就是默认设置" },
+          "defaultLine": { "$ref": "#/types/LineSetting", "description": "默认的电话线设置：从来没有保存过设置时启动后按它连接，界面的“恢复默认”填回它" },
+          "status": { "$ref": "#/types/LineStatus", "description": "连接状态" }
+        },
+        "required": ["defaultLine", "status"]
+      },
+      "errors": []
+    },
+    "setLine": {
+      "description": "整体替换电话线的设置：核心校验后保存到文件并立即按新设置连接；省略 line 表示不接电话线，断开连接；内容没有变化时不发事件，也不重连。",
+      "params": {
+        "type": "object",
+        "properties": { "line": { "$ref": "#/types/LineSetting", "description": "新的设置；省略表示不接电话线" } },
+        "required": []
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "line": { "$ref": "#/types/LineSetting", "description": "保存之后的设置；没有设置时没有这一项" },
+          "status": { "$ref": "#/types/LineStatus", "description": "连接状态" }
+        },
+        "required": ["status"]
+      },
+      "errors": ["modem.invalidLine", "modem.saveFailed"]
+    },
+    "status": {
+      "description": "读取调制解调器的状态：正在运行的主机的手柄口 2 上接着调制解调器时给出它的状态，并带着电话线的连接状态。",
+      "params": { "type": "object", "properties": {}, "required": [] },
+      "result": {
+        "type": "object",
+        "properties": {
+          "attached": { "type": "boolean", "description": "正在运行的主机上是否接着调制解调器" },
+          "state": { "type": "string", "enum": ["noLine", "onHook", "dialing", "ringing", "handshaking", "connected"], "description": "调制解调器的状态：noLine 没有电话线，onHook 挂机，dialing 拨号（摘机、等拨号音、拨号、等应答），ringing 电话局正在振铃，handshaking 握手，connected 已连通；没有接着调制解调器时没有这一项" },
+          "rate": { "type": "integer", "minimum": 0, "description": "已连通时的速率（bps），其余时候为 0；没有接着调制解调器时没有这一项" },
+          "number": { "type": "string", "description": "最近拨的号码；没有拨过时为空文字；没有接着调制解调器时没有这一项" },
+          "line": { "$ref": "#/types/LineStatus", "description": "电话线的连接状态" }
+        },
+        "required": ["attached", "line"]
+      },
+      "errors": []
+    }
+  },
+  "events": {
+    "lineChanged": {
+      "description": "电话线的设置或连接状态变了（设置后、连上、被拒绝、断开时发出，内容没有变化时不发）。",
+      "data": {
+        "type": "object",
+        "properties": {
+          "line": { "$ref": "#/types/LineSetting", "description": "电话线的设置；没有设置时没有这一项" },
+          "status": { "$ref": "#/types/LineStatus", "description": "连接状态" }
+        },
+        "required": ["status"]
+      }
+    }
+  }
+}

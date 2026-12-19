@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "name": "显像管电视机",
+  "image": "image.png",
+  "screen": {
+    "x": 0.12,
+    "y": 0.08125,
+    "width": 0.76,
+    "height": 0.7125,
+    "radius": 0.05263
+  },
+  "led": {
+    "enabled": true,
+    "shape": "circle",
+    "x": 0.85625,
+    "y": 0.84531,
+    "width": 0.01625,
+    "height": 0.01625,
+    "color": "green"
+  }
+}

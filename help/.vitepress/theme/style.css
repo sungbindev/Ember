@@ -1,0 +1,398 @@
+/*
+ * ------------------------------------------------------------------------
+ * 名称：style.css
+ * 说明：帮助站点的简洁风格：固定白底，配色取模拟器浅色主题的令牌值（强调蓝 #0069CC、
+ *       正文 #202020、次要 #606060、边框 #E3E3E3），左侧目录、顶部搜索，行距紧凑；
+ *       菜单路径（.help-path）与按键（.help-kbd）由带 class 的行内代码标记渲染。
+ * 作者：sungbin
+ * 邮箱：sungbin@3578.cn
+ * 日期：2026-12-12
+ * 备注：颜色数值是模拟器浅色主题令牌（仓库根目录 win32-ui-kit/src/base/tokens.hpp 的 light）的站点副本，
+ *       令牌改动时同步这里；结构尺寸是页面版式，不属于组件令牌。
+ * ------------------------------------------------------------------------
+ */
+
+:root {
+  --help-accent: #0069CC;
+  --help-accent-hover: #1A78D1;
+  --help-accent-soft: #EAF3FC;
+  --help-text: #202020;
+  --help-text-sub: #606060;
+  --help-border: #E3E3E3;
+  --help-bg-soft: #F7F7F7;
+  --help-radius: 6px;
+
+  --vp-font-family-base: 'Segoe UI', 'Microsoft YaHei', system-ui, sans-serif;
+
+  --vp-c-bg: #FFFFFF;
+  --vp-c-bg-alt: var(--help-bg-soft);
+  --vp-c-bg-elv: #FFFFFF;
+  --vp-c-bg-soft: var(--help-bg-soft);
+  --vp-sidebar-bg-color: #FFFFFF;
+
+  --vp-c-text-1: var(--help-text);
+  --vp-c-text-2: var(--help-text-sub);
+  --vp-c-text-3: #8C8C8C;
+
+  --vp-c-divider: var(--help-border);
+  --vp-c-border: var(--help-border);
+  --vp-c-gutter: var(--help-border);
+
+  --vp-c-brand-1: var(--help-accent);
+  --vp-c-brand-2: var(--help-accent-hover);
+  --vp-c-brand-3: var(--help-accent);
+  --vp-c-brand-soft: var(--help-accent-soft);
+
+  --vp-nav-height: 56px;
+  --vp-sidebar-width: 232px;
+  --vp-layout-max-width: 100%;
+
+  --vp-code-color: var(--help-text);
+  --vp-code-bg: var(--help-bg-soft);
+}
+
+/* 顶栏：白底细边框 */
+.VPNav .VPNavBar {
+  background: #FFFFFF;
+  border-bottom: 1px solid var(--help-border);
+}
+
+.VPNavBar.has-sidebar .content {
+  padding-right: 24px;
+}
+
+/* 品牌：标志、名称、副名 */
+.help-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.help-brand__logo {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+}
+
+.help-brand__name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--help-text);
+}
+
+.help-brand__sub {
+  font-size: 13px;
+  color: var(--help-text-sub);
+}
+
+/* 顶栏标题区的站点文字由品牌替代，隐藏默认的 siteTitle 文字（品牌自己的 span 不受影响） */
+.VPNavBarTitle .title > span:not(.help-brand) {
+  display: none;
+}
+
+/* 左侧目录：隐藏它自己的系统滚动条（内容超出时仍可滚轮滚动），与正文的覆盖式滚动条观感一致 */
+.VPSidebar {
+  border-right: 1px solid var(--help-border);
+  padding-top: 16px;
+  scrollbar-width: none;
+}
+
+.VPSidebar::-webkit-scrollbar {
+  display: none;
+}
+
+.VPSidebar .group .title {
+  font-size: 12px;
+  color: var(--help-text-sub);
+}
+
+.VPSidebarItem.level-1 .item .text {
+  font-size: 13.5px;
+}
+
+.VPSidebarItem.is-active > .item .link .text {
+  color: var(--help-accent);
+  font-weight: 600;
+}
+
+/* 内容区：紧凑的行距与字号 */
+.vp-doc {
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+/* 页面版式：上下左右留白小一点，正文放宽，每行多显示一些字（用 !important 压过默认主题组件里的局部样式） */
+html .VPDoc.has-sidebar {
+  padding: 16px 12px 64px !important;
+}
+
+html .VPDoc .content {
+  padding: 0 16px 64px !important;
+}
+
+html .VPDoc.has-aside .content-container {
+  max-width: none !important;
+}
+
+html .VPDoc .container {
+  justify-content: flex-start !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+
+html .VPDoc .aside {
+  padding-left: 16px !important;
+}
+
+html .VPDoc .aside-container {
+  padding-top: calc(var(--vp-nav-height) + 16px) !important;
+}
+
+.vp-doc h1 {
+  font-size: 24px;
+  letter-spacing: 0;
+  margin-top: 0;
+  margin-bottom: 16px;
+}
+
+.vp-doc h2 {
+  font-size: 18px;
+  margin: 28px 0 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--help-border);
+}
+
+.vp-doc h3 {
+  font-size: 15px;
+  margin: 18px 0 8px;
+}
+
+.vp-doc p,
+.vp-doc li {
+  margin: 8px 0;
+}
+
+.vp-doc ol > li::marker {
+  color: var(--help-accent);
+  font-weight: 700;
+}
+
+.vp-doc strong {
+  color: var(--help-text);
+}
+
+/* 截图：小图、圆角、细边框，不占满整栏 */
+.vp-doc img {
+  max-width: 560px;
+  width: 100%;
+  border: 1px solid var(--help-border);
+  border-radius: var(--help-radius);
+}
+
+/* 图文左右排列：文字在左，截图在右（由 config.mts 的 helpSplitImages 包出来），窄屏时上下排列 */
+.vp-doc .help-split {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  margin: 12px 0;
+}
+
+.vp-doc .help-split__text {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.vp-doc .help-split__text > :first-child {
+  margin-top: 0;
+}
+
+.vp-doc .help-split__image {
+  flex: 0 0 min(46%, 460px);
+  min-width: 0;
+}
+
+.vp-doc .help-split__image p {
+  margin: 0 0 10px;
+}
+
+.vp-doc .help-split__image img {
+  display: block;
+  max-width: 100%;
+}
+
+@media (max-width: 900px) {
+  .vp-doc .help-split {
+    flex-direction: column;
+  }
+
+  .vp-doc .help-split__image {
+    flex-basis: auto;
+    width: 100%;
+  }
+}
+
+/* 表格 */
+.vp-doc table {
+  display: table;
+  width: 100%;
+  font-size: 13.5px;
+  margin: 12px 0;
+}
+
+.vp-doc th {
+  background: var(--help-bg-soft);
+  font-weight: 600;
+}
+
+.vp-doc th,
+.vp-doc td {
+  border: 1px solid var(--help-border);
+  padding: 8px 12px;
+}
+
+.vp-doc tr:nth-child(2n) {
+  background: #FFFFFF;
+}
+
+/* 数据多的清单表：第一列可以折行，其余列不折行，左右边距紧凑，不出现横向滚动 */
+.vp-doc .help-wide-table table {
+  font-size: 12.5px;
+}
+
+.vp-doc .help-wide-table th,
+.vp-doc .help-wide-table td {
+  padding: 6px;
+}
+
+.vp-doc .help-wide-table th:not(:first-child),
+.vp-doc .help-wide-table td:not(:first-child) {
+  white-space: nowrap;
+}
+
+/* 菜单路径：浅底小标签，不折行 */
+.vp-doc code.help-path {
+  background: var(--help-bg-soft);
+  border: 1px solid var(--help-border);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-family: inherit;
+  font-size: 12.5px;
+  color: var(--help-text);
+  white-space: nowrap;
+}
+
+/* 按键：键帽样式 */
+.vp-doc code.help-kbd {
+  background: var(--help-bg-soft);
+  border: 1px solid var(--help-border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 0 6px;
+  font-family: Consolas, monospace;
+  font-size: 12px;
+  color: var(--help-text);
+  white-space: nowrap;
+}
+
+/* 普通行内代码（文件名等）保持默认浅底 */
+.vp-doc :not(pre) > code {
+  border-radius: 4px;
+  font-size: 12.5px;
+}
+
+/* 提示条：最显眼的“学习机是灰的”入口（custom container help-alert） */
+.vp-doc .help-alert {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid var(--help-accent);
+  background: var(--help-accent-soft);
+  border-radius: var(--help-radius);
+  padding: 14px 18px;
+  margin: 0 0 24px;
+}
+
+.vp-doc .help-alert .custom-block-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--help-text);
+  margin-bottom: 2px;
+}
+
+.vp-doc .help-alert p {
+  margin: 4px 0;
+  color: var(--help-text-sub);
+  font-size: 13px;
+}
+
+.vp-doc .help-alert p a {
+  display: inline-block;
+  margin-left: 10px;
+  background: var(--help-accent);
+  color: #FFFFFF;
+  padding: 5px 14px;
+  border-radius: var(--help-radius);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.vp-doc .help-alert p a:hover {
+  background: var(--help-accent-hover);
+}
+
+/* 页脚与上一页下一页弱化 */
+.VPDocFooter .pager-link {
+  border-color: var(--help-border);
+}
+
+/* 滚动条隐藏系统页滚动条，由 PageScrollbar 画覆盖式的（外观同主窗口） */
+html {
+  scrollbar-width: none;
+}
+
+.page-scrollbar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  width: 10px;
+  opacity: 0;
+  transition: opacity 800ms linear;
+}
+
+.page-scrollbar--visible {
+  opacity: 1;
+  transition: opacity 100ms linear;
+}
+
+.page-scrollbar__thumb {
+  position: absolute;
+  right: 2px;
+  width: 6px;
+  background: rgba(90, 90, 90, 0.35);
+  border-radius: 3px;
+}
+
+.page-scrollbar__thumb:hover {
+  background: rgba(90, 90, 90, 0.55);
+}
+
+.page-scrollbar__thumb:active {
+  background: rgba(90, 90, 90, 0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-scrollbar,
+  .page-scrollbar--visible {
+    transition: none;
+  }
+}
+
+/* 窄窗口：提示条改竖排 */
+@media (max-width: 640px) {
+  .vp-doc .help-alert {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
