@@ -30,6 +30,10 @@ void registerMachines(ModuleRegistry& registry) {
     const auto manager = weak.lock();
     return manager ? manager->currentRom(machine) : std::nullopt;
   });
+  // 读档把扩展槽的卡换回存档里的配置后，机型服务同步记住的槽位（界面与下次开机跟存档一致）。
+  registry.services.require<contracts::runtime::RuntimeService>()->setSlotCardsRestored([weak = std::weak_ptr<logic::machines::MachineManager>(service)](const std::string& machine, const std::vector<contracts::hardware::SlotCard>& cards) {
+    if (const auto manager = weak.lock()) manager->slotCardsRestored(machine, cards);
+  });
   registry.services.provide<contracts::machines::MachineService>(service);
   requests::machines::addMachineRequests(registry.requests, service);
 }

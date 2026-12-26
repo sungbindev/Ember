@@ -302,6 +302,14 @@ TEST(Bt686Board, StateKeepsTheCardsAndLoadingPutsTheSavedRomCardBackFromTheCardS
   EXPECT_EQ(target.board().slotCard(0).file, "saved.rom");
   EXPECT_EQ(target.board().slotCard(1).kind, Bt686Board::Slot::Kind::Memory);
   EXPECT_EQ(target.peek(0x8000), 0x61);
+  const std::vector<hw::SlotCard> cards = target.machine.slotCards();
+  ASSERT_EQ(cards.size(), 2U) << "slotCards 报告读档换回来的卡";
+  EXPECT_EQ(cards[0].slot, 2U);
+  EXPECT_EQ(cards[0].card, hw::CARD_ROM);
+  EXPECT_EQ(cards[0].file, "saved.rom");
+  EXPECT_TRUE(cards[0].rom.empty()) << "只带文件名，不带内容";
+  EXPECT_EQ(cards[1].slot, 3U);
+  EXPECT_EQ(cards[1].card, hw::CARD_MEMORY128);
 }
 
 TEST(Bt686Board, LoadingAStateWhoseRomCardIsMissingOrChangedIsRefused) {

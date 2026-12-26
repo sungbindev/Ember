@@ -104,6 +104,7 @@ class Bt686Machine final : public contracts::hardware::Machine, private contract
   void takeAudio(std::vector<float>& samples) override;
   void setButtons(unsigned port, std::uint8_t buttons) override;
   void setPortDevice(std::string_view port, std::string_view device) override;
+  [[nodiscard]] std::vector<contracts::hardware::SlotCard> slotCards() const override;
   [[nodiscard]] unsigned padPortCount() const override { return static_cast<unsigned>(joypads_.size()); }
   void input(const contracts::hardware::InputEvent& event) override;
   /** 八通的键盘属于机器。 */

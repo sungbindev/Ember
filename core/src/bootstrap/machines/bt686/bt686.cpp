@@ -218,6 +218,16 @@ void Bt686Machine::setPortDevice(std::string_view port, std::string_view device)
   if (printer_ != nullptr) printer_->setConnected(ports_.has(hw::DEVICE_PRINTER));
 }
 
+std::vector<hw::SlotCard> Bt686Machine::slotCards() const {
+  std::vector<hw::SlotCard> cards;
+  for (std::size_t index = 0; index < Bt686Board::SLOT_COUNT; ++index) {
+    const Bt686Board::Slot& slot = board_.slotCard(index);
+    if (slot.kind == Bt686Board::Slot::Kind::Rom) cards.push_back({static_cast<unsigned>(index + 2), std::string(hw::CARD_ROM), slot.file, {}});
+    if (slot.kind == Bt686Board::Slot::Kind::Memory) cards.push_back({static_cast<unsigned>(index + 2), std::string(hw::CARD_MEMORY128), {}, {}});
+  }
+  return cards;
+}
+
 void Bt686Machine::input(const hw::InputEvent& event) {
   /* 键位表里没有的键与鼠标事件丢弃。 */
   if (const auto* key = std::get_if<hw::KeyInput>(&event)) keyboard_.setKey(key->code, key->down);

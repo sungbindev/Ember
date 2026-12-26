@@ -31,6 +31,7 @@
 #include "contracts/hardware/phone-line.hpp"
 #include "contracts/hardware/ppu.hpp"
 #include "contracts/hardware/printer-output.hpp"
+#include "contracts/hardware/slot-cards.hpp"
 #include "contracts/hardware/tape-deck.hpp"
 #include "contracts/hardware/cartridge-host.hpp"
 #include "shared/errors/core-error.hpp"
@@ -152,6 +153,12 @@ class Machine : public CartridgeHost {
     static_cast<void>(port);
     static_cast<void>(device);
   }
+
+  /**
+   * 扩展槽里现在插着的卡（ROM 卡带文件名，不带内容）；没有扩展槽的主机型号为空。
+   * 读档把卡换回存档里的配置后，运行服务用它同步记住的槽位。只在模拟线程使用。
+   */
+  [[nodiscard]] virtual std::vector<SlotCard> slotCards() const { return {}; }
 
   /**
    * 主机上的磁带接口所接的磁带机；主机型号没有磁带接口时为空指针。磁带机是独立于主机的设备，

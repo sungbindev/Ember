@@ -90,6 +90,12 @@ struct MachineRom {
 /** 查询机型当前设置的 ROM；没有设置时返回空。只在模拟线程调用，不要在里面调用运行服务。 */
 using MachineRomSource = std::function<std::optional<MachineRom>(const std::string& machine)>;
 
+/**
+ * 读档把扩展槽的卡换回存档里的配置后通知（参数是机型标识与现在插着的卡，ROM 卡带文件名不带内容）；
+ * 机型服务据此同步记住的槽位。只在模拟线程调用，不要在里面调用运行服务。
+ */
+using SlotCardsRestored = std::function<void(const std::string& machine, const std::vector<hardware::SlotCard>& cards)>;
+
 /** 授权运行的单位。 */
 enum class RunUnit : std::uint8_t {
   /** 完成这么多帧。 */
@@ -341,6 +347,9 @@ class RuntimeService {
 
   /** 设置机型 ROM 的来源（在核心启动时设置一次）；没有设置时通电与硬复位沿用开机时的 ROM。 */
   virtual void setMachineRomSource(MachineRomSource source) = 0;
+
+  /** 设置读档后槽位变化的旁听（在核心启动时设置一次）；没有设置时读档不通知机型服务。 */
+  virtual void setSlotCardsRestored(SlotCardsRestored listener) = 0;
 
   /**
    * 设置是否给经典 FC 接上 Family BASIC 键盘：对当前主机立即生效，

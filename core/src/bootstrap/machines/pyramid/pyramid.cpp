@@ -243,6 +243,16 @@ void PyramidMachine::setPortDevice(std::string_view port, std::string_view devic
   if (printer_ != nullptr) printer_->setConnected(ports_.has(hw::DEVICE_PRINTER));
 }
 
+std::vector<hw::SlotCard> PyramidMachine::slotCards() const {
+  std::vector<hw::SlotCard> cards;
+  if (!board_.hasSlots()) return cards;
+  for (std::size_t index = 0; index < PyramidBoard::SLOT_COUNT; ++index) {
+    const PyramidBoard::SlotRom& slot = board_.slotCard(index);
+    if (slot.present) cards.push_back({static_cast<unsigned>(index + 2), std::string(hw::CARD_ROM), slot.file, {}});
+  }
+  return cards;
+}
+
 void PyramidMachine::input(const hw::InputEvent& event) {
   /* 键位表里没有的键与鼠标事件丢弃。 */
   if (const auto* key = std::get_if<hw::KeyInput>(&event)) keyboard_.setKey(key->code, key->down);

@@ -60,6 +60,12 @@ class MachineManager final : public contracts::machines::MachineService {
   [[nodiscard]] std::optional<contracts::runtime::MachineRom> currentRom(const std::string& machine) const;
 
   /**
+   * 读档后运行服务通知现在的扩展槽卡：更新记住的槽位并发 machines.changed，
+   * 界面与下次开机跟存档一致；ROM 卡的内容不记，开机时从卡目录读。只在模拟线程调用。
+   */
+  void slotCardsRestored(const std::string& machine, const std::vector<contracts::hardware::SlotCard>& cards);
+
+  /**
    * 删除各机型 ROM 目录里机型已不再支持的 ROM（升级后机型的 ROM 要求变了，先前保存的版本不再合格，如金字塔 PEC-9588 原来的程序卡 ROM）；
    * 被删的是选用的 ROM 时，改选剩下的第一个合格版本；单个机型读写失败时跳过它。返回删除的文件数。
    */
@@ -157,9 +163,8 @@ class MachineManager final : public contracts::machines::MachineService {
   std::shared_ptr<contracts::runtime::RuntimeService> runtime_;
   std::shared_ptr<platform::EventSink> events_;
   std::vector<Entry> entries_;
-  /** 每个机型记住的槽位（只有改过槽位的机型有记录，没有记录时用默认槽位）。 */
+  /** 每个机型记住的槽位（只有改过槽位或读档换过卡的机型有记录，没有记录时用默认槽位）。 */
   std::map<std::string, std::vector<contracts::hardware::SlotCard>> slotCards_;
-  /** 每个机型记住的端口接法（只有换过设备的机型有记录，没有记录时用默认接法）。 */
   /** 每个机型记着的端口配置；正在运行的机型读端口配置时会从运行服务同步过来，所以是 mutable。 */
   mutable std::map<std::string, contracts::hardware::PortConfig> portDevices_;
 };

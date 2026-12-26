@@ -401,6 +401,19 @@ std::optional<contracts::runtime::MachineRom> MachineManager::currentRom(const s
   return result;
 }
 
+void MachineManager::slotCardsRestored(const std::string& machine, const std::vector<contracts::hardware::SlotCard>& cards) {
+  const auto found = std::find_if(entries_.begin(), entries_.end(), [&machine](const Entry& item) { return item.id == machine; });
+  if (found == entries_.end() || found->slots.empty()) return;
+  std::vector<contracts::hardware::SlotCard> remembered = cards;
+  for (contracts::hardware::SlotCard& card : remembered) card.rom.clear();
+  std::sort(remembered.begin(), remembered.end(), [](const contracts::hardware::SlotCard& left, const contracts::hardware::SlotCard& right) { return left.slot < right.slot; });
+  const std::vector<contracts::hardware::SlotCard> current = cardsOf(*found);
+  const auto sameCard = [](const contracts::hardware::SlotCard& left, const contracts::hardware::SlotCard& right) { return left.slot == right.slot && left.card == right.card && left.file == right.file; };
+  if (remembered.size() == current.size() && std::equal(remembered.begin(), remembered.end(), current.begin(), sameCard)) return;
+  slotCards_[machine] = std::move(remembered);
+  events_->publish(api::MACHINES_CHANGED_EVENT, nlohmann::json(api::MachinesChangedData{machine}));
+}
+
 api::MachinesBootResult MachineManager::boot(const api::MachinesBootParams& params) {
   const Entry& target = entry(params.machine);
   if (!target.needsRom) throw shared::CoreError(api::ERROR_CARTRIDGE_REQUIRED, trf("{name} 开机必须有 NES 文件，请改用打开卡带", {{"name", target.name}}));

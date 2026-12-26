@@ -815,6 +815,24 @@ rt::RuntimeState SimulationRuntime::restoreState(const SavedState& saved, bool r
     throw shared::CoreError(rt::ERROR_STATE_INCOMPATIBLE, error.what());
   }
   frame_ = saved.frame;
+  /* 读档可能把扩展槽的卡换回存档里的配置：同步本机的装配选项（重新装配时沿用），
+     并通知机型服务更新记住的槽位，界面与下次开机才跟存档一致。 */
+  if (machineOptions_.slots.has_value()) {
+    std::vector<hw::SlotCard> cards = machine_->slotCards();
+    for (hw::SlotCard& card : cards) {
+      if (card.card != hw::CARD_ROM) continue;
+      /* ROM 卡的内容：同一张文件沿用装配选项里的，换了的从卡目录读回（重新装配时要用）。 */
+      const auto old = std::find_if(machineOptions_.slots->cards.begin(), machineOptions_.slots->cards.end(),
+                                    [&card](const hw::SlotCard& other) { return other.card == hw::CARD_ROM && other.file == card.file; });
+      if (old != machineOptions_.slots->cards.end()) card.rom = old->rom;
+      else if (machineOptions_.slots->source != nullptr) {
+        if (const auto loaded = machineOptions_.slots->source->load(card.file); loaded.has_value()) card.rom = *loaded;
+      }
+    }
+    machineOptions_.slots->cards = cards;
+    /* 主机里的卡可能没变（卸载卡只改记住的槽位、不重新开机），机型服务自己判断要不要更新。 */
+    if (slotCardsRestored_) slotCardsRestored_(host_, machineOptions_.slots->cards);
+  }
   /* 存档里记着的是存档那一刻按着的键（存档快捷键的 Ctrl 就在其中），先全松开，再按回用户现在真正按着的。 */
   machine_->releaseKeys();
   if (keysDownSerial_ != machineSerial_) {
@@ -1029,6 +1047,10 @@ void SimulationRuntime::setInputHook(std::shared_ptr<rt::InputHook> hook) {
 
 void SimulationRuntime::setMachineRomSource(rt::MachineRomSource source) {
   submit([this, source = std::move(source)]() mutable { machineRomSource_ = std::move(source); });
+}
+
+void SimulationRuntime::setSlotCardsRestored(rt::SlotCardsRestored listener) {
+  submit([this, listener = std::move(listener)]() mutable { slotCardsRestored_ = std::move(listener); });
 }
 
 void SimulationRuntime::setFamilyKeyboard(bool connected) {

@@ -114,6 +114,7 @@ class SimulationRuntime final : public contracts::runtime::RuntimeService {
   void sendInput(contracts::hardware::InputEvent event) override;
   void setInputHook(std::shared_ptr<contracts::runtime::InputHook> hook) override;
   void setMachineRomSource(contracts::runtime::MachineRomSource source) override;
+  void setSlotCardsRestored(contracts::runtime::SlotCardsRestored listener) override;
   void setFamilyKeyboard(bool connected) override;
   void setColorSwitch(bool on) override;
   void setRegionOverride(std::optional<contracts::hardware::Region> region) override;
@@ -287,6 +288,8 @@ class SimulationRuntime final : public contracts::runtime::RuntimeService {
   contracts::runtime::MachineOptions machineOptions_;
   /** 机型 ROM 的来源；只在模拟线程访问。 */
   contracts::runtime::MachineRomSource machineRomSource_;
+  /** 读档后槽位变化的旁听；只在模拟线程访问。 */
+  contracts::runtime::SlotCardsRestored slotCardsRestored_;
   /** 最近一次发布的快照里机器是否带鼠标，用来发现运行中的变化（如学习机进入 FC 兼容模式）。 */
   bool mouse_{false};
   /** 最近一次发布的快照里键盘是否属于机器，用来发现变化（接入 Family BASIC 键盘等）。 */

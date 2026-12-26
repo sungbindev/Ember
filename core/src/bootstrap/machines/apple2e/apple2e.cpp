@@ -251,6 +251,15 @@ void Apple2eMachine::setPortDevice(std::string_view port, std::string_view devic
   if (printer_ != nullptr) printer_->setConnected(ports_.has(hw::DEVICE_PRINTER));
 }
 
+std::vector<hw::SlotCard> Apple2eMachine::slotCards() const {
+  std::vector<hw::SlotCard> cards;
+  for (unsigned slot = 1; slot <= slots_.slotCount(); ++slot) {
+    const ExpansionCard* card = slots_.card(slot);
+    if (card != nullptr) cards.push_back({slot, std::string(card->id()), {}, {}});
+  }
+  return cards;
+}
+
 /* ---------------------------------------------------------------- 输入 */
 
 void Apple2eMachine::input(const hw::InputEvent& event) {

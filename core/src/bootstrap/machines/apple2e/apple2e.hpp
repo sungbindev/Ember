@@ -121,6 +121,7 @@ class Apple2eMachine final : public contracts::hardware::Machine, private contra
   void takeAudio(std::vector<float>& samples) override;
   void setButtons(unsigned port, std::uint8_t buttons) override;
   void setPortDevice(std::string_view port, std::string_view device) override;
+  [[nodiscard]] std::vector<contracts::hardware::SlotCard> slotCards() const override;
   [[nodiscard]] unsigned padPortCount() const override { return 1; }
   void input(const contracts::hardware::InputEvent& event) override;
   /** 苹果 IIe 的键盘属于机器。 */

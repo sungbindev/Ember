@@ -292,6 +292,15 @@ TEST(Apple2MachineState, LoadingASaveWithDifferentCardsPutsTheSavedCardsBackInto
   EXPECT_NE(withoutCards.slots().z80(), nullptr) << "存档里槽 4 的 Z80 卡自动插上了";
   EXPECT_NE(withoutCards.slots().card(5), nullptr) << "存档里槽 5 的汉卡自动插上了";
   EXPECT_EQ(withoutCards.saveState(), saved) << "读档后立即再存，字节应当相同";
+  const std::vector<hw::SlotCard> cards = withoutCards.slotCards();
+  const auto inSlot = [&cards](unsigned slot) -> std::string {
+    for (const hw::SlotCard& card : cards) {
+      if (card.slot == slot) return card.card;
+    }
+    return {};
+  };
+  EXPECT_EQ(inSlot(4), "z80") << "slotCards 报告读档插回的卡";
+  EXPECT_EQ(inSlot(5), "ram128");
 }
 
 TEST(Apple2MachineState, LoadingASaveWithoutTheMachinesCardsTakesThoseCardsOut) {
@@ -312,6 +321,11 @@ TEST(Apple2MachineState, LoadingASaveWithoutTheMachinesCardsTakesThoseCardsOut) 
 TEST(Apple2eMachineState, RunningAfterLoadingGivesExactlyWhatRunningAfterSavingGaveWithTheCardsInstalled) {
   Apple2eMachine machine(Apple2eVariant::enhanced(), apple2eRom(), nullptr, nullptr, nullptr, nullptr, appleCardsWithZ80AndHanzi());
   expectExactRestore(machine);
+  bool z80Reported = false;
+  for (const hw::SlotCard& card : machine.slotCards()) {
+    if (card.slot == 4 && card.card == hw::CARD_Z80) z80Reported = true;
+  }
+  EXPECT_TRUE(z80Reported) << "slotCards 报告插着的 Z80 卡";
 }
 
 TEST(CecMachineState, RunningAfterLoadingGivesExactlyWhatRunningAfterSavingGaveWithTheCardsInstalled) {
@@ -319,6 +333,10 @@ TEST(CecMachineState, RunningAfterLoadingGivesExactlyWhatRunningAfterSavingGaveW
     CecMachine machine(cecRom(), nullptr, nullptr, nullptr, nullptr, cecCard(card), nullptr, ember::bootstrap::CecModel::CecI);
     EXPECT_TRUE(machine.supportsState());
     expectExactRestore(machine);
+    const std::vector<hw::SlotCard> reported = machine.slotCards();
+    ASSERT_EQ(reported.size(), 1U) << card;
+    EXPECT_EQ(reported[0].slot, 1U);
+    EXPECT_EQ(reported[0].card, card) << "slotCards 报告唯一槽里插的卡";
   }
 }
 

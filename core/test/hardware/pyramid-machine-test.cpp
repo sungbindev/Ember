@@ -174,6 +174,13 @@ TEST(PyramidMachine, TheSlotCardsAreDebugSpacesAndOnlyThePec9388AndPec9588HaveTh
   EXPECT_EQ(bytes[1], 0xFF);
   PyramidMachine plain(PyramidBoard::Model::Pec586, std::vector<std::uint8_t>(PyramidBoard::ROM_SIZE, NOP), nullptr, nullptr, nullptr, nullptr, cards);
   for (const hw::MemorySpace& space : plain.debugger()->memorySpaces()) EXPECT_NE(space.id, "board.slot3");
+  const std::vector<hw::SlotCard> reported = machine.slotCards();
+  ASSERT_EQ(reported.size(), 1U) << "slotCards 报告插着的卡";
+  EXPECT_EQ(reported[0].slot, 3U);
+  EXPECT_EQ(reported[0].card, hw::CARD_ROM);
+  EXPECT_EQ(reported[0].file, "c.rom");
+  EXPECT_TRUE(reported[0].rom.empty()) << "只带文件名，不带内容";
+  EXPECT_TRUE(plain.slotCards().empty()) << "PEC-586 没有扩展槽";
 }
 
 }  // namespace

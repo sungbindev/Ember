@@ -834,6 +834,42 @@ TEST(MachineManager, RemovingACardEmptiesTheSlotAndAnEmptySlotIsLeftAlone) {
   EXPECT_EQ(errorCodeOf([&] { rig.manager->removeCard(again); }), api::ERROR_NO_SUCH_SLOT);
 }
 
+TEST(MachineManager, RestoredSlotCardsAreRememberedAndAnnounced) {
+  namespace hw = ember::contracts::hardware;
+  Rig rig;
+  rig.manager->slotCardsRestored("bt686", {{2, std::string(hw::CARD_ROM), "system.rom", {}}, {3, std::string(hw::CARD_MEMORY128), {}, {}}});
+  const auto slots = rig.manager->listSlots(slotsOf("bt686")).slots;
+  EXPECT_EQ(cardIn(slots, 2), "rom");
+  EXPECT_EQ(cardIn(slots, 3), "memory128");
+  EXPECT_EQ(rig.events->count("machines.changed"), 1);
+  rig.manager->slotCardsRestored("bt686", {});
+  EXPECT_EQ(cardIn(rig.manager->listSlots(slotsOf("bt686")).slots, 3), "") << "存档里槽是空的就恢复成空槽，不回默认";
+  rig.manager->slotCardsRestored("fc", {});
+  rig.manager->slotCardsRestored("nope", {});
+  EXPECT_EQ(rig.events->count("machines.changed"), 2) << "没有扩展槽的机型与不认识的机型不通知";
+}
+
+TEST(MachineManager, LoadingAStatePutsTheRemovedCardBackIntoTheRememberedSlots) {
+  const auto rom = realRom("bt686.rom");
+  if (rom.empty()) GTEST_SKIP() << "没有找到 ember-roms/bt686/bt686.rom";
+  Rig rig;
+  auto* manager = rig.manager.get();
+  rig.runtime->setSlotCardsRestored([manager](const std::string& machine, const std::vector<ember::contracts::hardware::SlotCard>& cards) { manager->slotCardsRestored(machine, cards); });
+  rig.manager->setRom(rig.setParams("bt686", rig.write("bt686.rom", rom)));
+  api::MachinesBootParams bootParams;
+  bootParams.machine = "bt686";
+  rig.manager->boot(bootParams);
+  EXPECT_EQ(cardIn(rig.manager->listSlots(slotsOf("bt686")).slots, 3), "memory128");
+  rig.runtime->saveState("with-card");
+  api::MachinesRemoveCardParams remove;
+  remove.machine = "bt686";
+  remove.slot = 3;
+  rig.manager->removeCard(remove);
+  EXPECT_EQ(cardIn(rig.manager->listSlots(slotsOf("bt686")).slots, 3), "");
+  rig.runtime->loadState("with-card");
+  EXPECT_EQ(cardIn(rig.manager->listSlots(slotsOf("bt686")).slots, 3), "memory128") << "读档把卡插回去，记住的槽位跟着存档";
+}
+
 TEST(MachineManager, ImportedRomCardsLandInTheCardDirectoryAndAreListedForTheSlotsThatTakeThem) {
   Rig rig;
   api::MachinesImportCardRomParams params;
