@@ -1,0 +1,131 @@
+{
+  "$comment": "movie 模块：输入录像。从当前状态开始录制键盘、鼠标与手柄输入，回放时先恢复录制起点；录像可保存成文件。规则见 docs/04-调试服务.md 第 4.14 节。",
+  "module": "movie",
+  "types": {
+    "MovieInfo": {
+      "type": "object",
+      "description": "录像的现状。",
+      "properties": {
+        "mode": { "type": "string", "enum": ["idle", "recording", "playing"], "description": "idle 空闲、recording 正在录制、playing 正在回放" },
+        "frame": { "type": "integer", "minimum": 0, "description": "录制或回放已经过的帧数；空闲时为 0" },
+        "events": { "type": "integer", "minimum": 0, "description": "录制时已记的输入记录数；回放时是整段录像的记录数；空闲时是内存里那段录像的记录数（没有时为 0）" },
+        "frames": { "type": "integer", "minimum": 0, "description": "回放时整段录像的帧数；空闲时是内存里那段录像的帧数（没有时为 0）；录制时为 0" },
+        "stored": { "type": "boolean", "description": "内存里有没有可以回放、保存的录像（结束录制或读文件后有）" },
+        "file": { "type": "string", "description": "保存或打开的文件路径；其他请求省略" }
+      },
+      "required": ["mode", "frame", "events", "frames", "stored"]
+    }
+  },
+  "requests": {
+    "record": {
+      "description": "从当前状态开始录输入。支持即时存档时同时保存这一刻的主机与卡带状态，回放会恢复这个起点。restart 为 true 时先硬复位再开始。需要已开机。",
+      "params": {
+        "type": "object",
+        "properties": { "restart": { "type": "boolean", "description": "是否先硬复位，默认 false" } },
+        "required": []
+      },
+      "result": { "type": "object", "properties": { "movie": { "$ref": "#/types/MovieInfo" } }, "required": ["movie"] },
+      "errors": ["movie.noMachine", "movie.notPowered", "movie.stateUnsupported"]
+    },
+    "stop": {
+      "description": "结束录制或回放。结束录制时把录下的输入与录制起点保存为内存里的录像，结束回放时内存里的录像不变。",
+      "params": { "type": "object", "properties": {}, "required": [] },
+      "result": { "type": "object", "properties": { "movie": { "$ref": "#/types/MovieInfo" } }, "required": ["movie"] },
+      "errors": ["movie.noMovie"]
+    },
+    "play": {
+      "description": "回放内存里的录像：有录制起点时先恢复它，再按帧送入录下的输入；没有起点时从当前状态开始。restart 为 true 时先硬复位。机器运行或逐帧时推进，回放完最后一帧自动结束。需要已开机。",
+      "params": {
+        "type": "object",
+        "properties": { "restart": { "type": "boolean", "description": "是否先硬复位，默认 false" } },
+        "required": []
+      },
+      "result": { "type": "object", "properties": { "movie": { "$ref": "#/types/MovieInfo" } }, "required": ["movie"] },
+      "errors": ["movie.noMovie", "movie.incompatible", "movie.noMachine", "movie.notPowered", "movie.stateUnsupported", "movie.stateIncompatible"]
+    },
+    "status": {
+      "description": "录像的现状：工作模式、已经过的帧数、记录数，以及内存里有没有录像。不需要开机。",
+      "params": { "type": "object", "properties": {}, "required": [] },
+      "result": { "type": "object", "properties": { "movie": { "$ref": "#/types/MovieInfo" } }, "required": ["movie"] },
+      "errors": []
+    },
+    "save": {
+      "description": "把内存里的录像存成调试输出目录下的文件（JSON 文本）。",
+      "debugOnly": true,
+      "params": {
+        "type": "object",
+        "properties": { "file": { "type": "string", "minLength": 1, "maxLength": 255, "description": "文件名，不含目录" } },
+        "required": ["file"]
+      },
+      "result": { "type": "object", "properties": { "movie": { "$ref": "#/types/MovieInfo" } }, "required": ["movie"] },
+      "errors": ["movie.noMovie", "movie.invalidFileName", "movie.fileFailed"]
+    },
+    "load": {
+      "description": "读调试输出目录下的录像文件，替换内存里的录像。",
+      "debugOnly": true,
+      "params": {
+        "type": "object",
+        "properties": { "file": { "type": "string", "minLength": 1, "maxLength": 255, "description": "文件名，不含目录" } },
+        "required": ["file"]
+      },
+      "result": { "type": "object", "properties": { "movie": { "$ref": "#/types/MovieInfo" } }, "required": ["movie"] },
+      "errors": ["movie.invalidMovie", "movie.invalidFileName", "movie.fileNotFound", "movie.fileFailed"]
+    },
+    "importFile": {
+      "description": "读用户选定的录像文件（.emov），替换内存里的录像。路径只来自系统文件窗口。",
+      "mainOnly": true,
+      "params": {
+        "type": "object",
+        "properties": { "path": { "type": "string", "minLength": 1, "description": "文件路径" } },
+        "required": ["path"]
+      },
+      "result": { "type": "object", "properties": { "movie": { "$ref": "#/types/MovieInfo" } }, "required": ["movie"] },
+      "errors": ["movie.invalidMovie", "movie.fileFailed"]
+    },
+    "exportFile": {
+      "description": "把内存里的录像保存到用户选定的文件（.emov）。路径只来自系统文件窗口。",
+      "mainOnly": true,
+      "params": {
+        "type": "object",
+        "properties": { "path": { "type": "string", "minLength": 1, "description": "文件路径" } },
+        "required": ["path"]
+      },
+      "result": { "type": "object", "properties": { "movie": { "$ref": "#/types/MovieInfo" } }, "required": ["movie"] },
+      "errors": ["movie.noMovie", "movie.fileFailed"]
+    }
+  },
+  "mainRequests": {
+    "openSaveFile": {
+      "description": "弹出系统保存文件窗口（.emov），把选定的路径交给 movie.exportFile。",
+      "params": { "type": "object", "properties": {}, "required": [] },
+      "result": {
+        "type": "object",
+        "properties": {
+          "canceled": { "type": "boolean", "description": "用户是否取消了选择" },
+          "movie": { "$ref": "#/types/MovieInfo", "description": "保存后的录像状态；取消时省略" }
+        },
+        "required": ["canceled"]
+      },
+      "errors": ["movie.noMovie", "movie.fileFailed"]
+    },
+    "openLoadFile": {
+      "description": "弹出系统文件选择窗口（.emov），把选定的路径交给 movie.importFile。",
+      "params": { "type": "object", "properties": {}, "required": [] },
+      "result": {
+        "type": "object",
+        "properties": {
+          "canceled": { "type": "boolean", "description": "用户是否取消了选择" },
+          "movie": { "$ref": "#/types/MovieInfo", "description": "打开后的录像状态；取消时省略" }
+        },
+        "required": ["canceled"]
+      },
+      "errors": ["movie.invalidMovie", "movie.fileFailed"]
+    }
+  },
+  "events": {
+    "changed": {
+      "description": "录制、回放或内存里的录像发生变化；自动回放结束不发，界面用状态查询跟随进度。",
+      "data": { "type": "object", "properties": {}, "required": [] }
+    }
+  }
+}
