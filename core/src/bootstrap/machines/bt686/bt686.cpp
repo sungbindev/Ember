@@ -114,8 +114,10 @@ Bt686Machine::Bt686Machine(std::vector<std::uint8_t> rom, std::shared_ptr<logic:
   for (unsigned index = 0; index < joypads_.size(); ++index) pad_.port(index).plug(&joypads_[index]);
   keyboard_.setLayout(logic::hardware::KeyboardSubor::Layout::FullAltAtPause);
   /* 八通 BIOS 格式化前要求取驱动器状态为 $30（就绪＋0 磁道，没有 TWO SIDE 位、磁头在 0），
-     不等于 $30 就报“Disk write protect”；这块主板的控制器状态不报告 TWO SIDE 位。 */
+     不等于 $30 就报“Disk write protect”；这块主板的控制器状态不报告 TWO SIDE 位。
+     HT-DOS V2.0 读错密度的盘要等读例程轮询超时才切换密度，读搜索失败按真机转两圈延迟报错。 */
   fdc_.controller().setTwoSideStatus(false);
+  fdc_.controller().setReadSearchDelay(hardware::fdcReadSearchSteps(MASTER_CLOCK_HZ));
   floppy_->attach(this, floppyActivity == nullptr ? std::function<void(bool)>() : [floppyActivity](bool on) { floppyActivity->motorChanged(0, on); });
 }
 

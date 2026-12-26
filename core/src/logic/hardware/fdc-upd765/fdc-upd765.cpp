@@ -172,6 +172,8 @@ void FdcUpd765::resetController() {
   command_.clear();
   resultQueue_.clear();
   dmaRequest_ = dmaTerminate_ = false;
+  searching_ = false;
+  searchLeft_ = 0;
   pollTimer_ = 0;
   pollDrivesLeft_ = DRIVE_COUNT;
   previouslyReady_.fill(false);
@@ -309,6 +311,15 @@ void FdcUpd765::nextSector() {
   }
 
   if ((st0_ & ST0_ABNORMAL_TERMINATION) != 0) {
+    /* 读数据搜不到扇区：真机要转约两圈才报异常，这里按配置的步数延迟，期间主状态保持忙。
+       八通 BIOS 的读例程轮询超时比这短，超时后当作“盘未就绪”切换密度重试。 */
+    if (searchDelaySteps_ > 0 && (command_[CMD_NUMBER] & 0x1F) == 0x06) {
+      searching_ = true;
+      searchLeft_ = searchDelaySteps_;
+      searchResult_ = {st0_, st1_, st2_, cylinder_, head_, sectorNumber_, sectorSizeCode()};
+      msr_ = MSR_BUSY;
+      return;
+    }
     endCommand(true, {st0_, st1_, st2_, cylinder_, head_, sectorNumber_, sectorSizeCode()});
     return;
   }
@@ -373,6 +384,15 @@ void FdcUpd765::cmReadId() {
 void FdcUpd765::cmReadData() {
   hw::FloppyDrive& unit = drive();
   if (unit.faults().noIndex) return;
+  // 搜索失败的延迟等待：倒数到 0 才给出异常结果。
+  if (searching_) {
+    if (searchLeft_ > 0) --searchLeft_;
+    if (searchLeft_ == 0) {
+      searching_ = false;
+      endCommand(true, {searchResult_[0], searchResult_[1], searchResult_[2], searchResult_[3], searchResult_[4], searchResult_[5], searchResult_[6]});
+    }
+    return;
+  }
   // 等着 CPU 取走字节时什么也不做（不模拟溢出）。
   if ((msr_ & MSR_READY) != 0 || dmaRequest_) return;
   if (bytesLeft_ == 0) nextSector();
@@ -680,6 +700,9 @@ void FdcUpd765::saveState(hw::StateWriter& out) const {
   out.boolean(dmaRequest_);
   out.boolean(dmaTerminate_);
   out.boolean(irqLevel_);
+  out.boolean(searching_);
+  out.u32(searchLeft_);
+  for (const std::uint8_t value : searchResult_) out.u8(value);
   out.u32(dataRate_);
   out.u64(sectorSize_);
   out.u64(bytesLeft_);
@@ -728,6 +751,9 @@ void FdcUpd765::loadState(hw::StateReader& in) {
   dmaRequest_ = in.boolean();
   dmaTerminate_ = in.boolean();
   irqLevel_ = in.boolean();
+  searching_ = in.boolean();
+  searchLeft_ = in.u32();
+  for (std::uint8_t& value : searchResult_) value = in.u8();
   dataRate_ = in.u32();
   sectorSize_ = static_cast<std::size_t>(in.u64());
   bytesLeft_ = static_cast<std::size_t>(in.u64());

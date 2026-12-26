@@ -21,6 +21,12 @@ namespace ember::bootstrap::hardware {
 /** 软驱控制器轮询一拍的步数（约 220 微秒，一拍查全部驱动器）。 */
 inline constexpr unsigned FDC_POLL_STEPS = 91;
 
+/** 软驱盘片转速 300 转/分，一圈 0.2 秒。 */
+inline constexpr double FDC_ROTATION_SECONDS = 0.2;
+
+/** 读数据搜不到扇区时搜索的圈数，超过后报异常结束。 */
+inline constexpr unsigned FDC_READ_SEARCH_ROTATIONS = 2;
+
 /** 软驱控制器请求中断时报给中断接收方的来源位。 */
 inline constexpr std::uint8_t FDC_INTERRUPT_SOURCE = 0x08;
 
@@ -43,6 +49,17 @@ constexpr contracts::hardware::MasterTime fdcStepTicks(double masterClockHz) {
   const auto ticks = static_cast<contracts::hardware::MasterTime>(
       FDC_STEP_REFERENCE_TICKS * masterClockHz / FDC_STEP_REFERENCE_CLOCK_HZ + 0.5);
   return ticks < 1 ? 1 : ticks;
+}
+
+/**
+ * 读数据搜不到扇区时延迟报异常结束的步数（搜索 FDC_READ_SEARCH_ROTATIONS 圈磁道）。
+ *
+ * @param masterClockHz 机器的主时钟频率（赫兹）。
+ * @return 延迟的步数。
+ */
+constexpr unsigned fdcReadSearchSteps(double masterClockHz) {
+  const auto step = fdcStepTicks(masterClockHz);
+  return static_cast<unsigned>(FDC_READ_SEARCH_ROTATIONS * FDC_ROTATION_SECONDS * masterClockHz / static_cast<double>(step) + 0.5);
 }
 
 /**

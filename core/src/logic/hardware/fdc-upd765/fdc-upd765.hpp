@@ -83,6 +83,12 @@ class FdcUpd765 final : public contracts::hardware::EventListener {
   /** 取驱动器状态是否报告 TWO SIDE 位（位 3）；八通 BIOS 要求这一位为 0。默认报告。 */
   void setTwoSideStatus(bool present) { twoSideStatus_ = present; }
 
+  /**
+   * 读数据找不到扇区（含数据率与盘片不符）时，延迟多少步才报异常结束，0 为立即报。
+   * 真机要搜约两圈磁道才放弃，八通 HT-DOS V2.0 的读例程轮询超时比这短，靠超时错误切换盘片密度。
+   */
+  void setReadSearchDelay(unsigned steps) { searchDelaySteps_ = steps; }
+
   /** 存档：寄存器、状态机所在的阶段与命令字节、结果队列、轮询进度与等待中的事件；驱动器不存。 */
   void saveState(contracts::hardware::StateWriter& out) const;
   /** 读档：调度器已经按存档恢复了时钟，这里把事件按原编号登记回来。 */
@@ -184,6 +190,12 @@ class FdcUpd765 final : public contracts::hardware::EventListener {
   bool irqLevel_{false};
   /** 取驱动器状态报告 TWO SIDE 位（装配时设定，不进存档）。 */
   bool twoSideStatus_{true};
+  /** 读搜索失败的延迟步数（装配时设定，不进存档），0 为立即报。 */
+  unsigned searchDelaySteps_{0};
+  /** 正在延迟等待读搜索失败：剩几步与到时给出的结果字节。 */
+  unsigned searchLeft_{0};
+  bool searching_{false};
+  std::array<std::uint8_t, 7> searchResult_{};
   unsigned dataRate_{500};
   std::size_t sectorSize_{0};
   std::size_t bytesLeft_{0};

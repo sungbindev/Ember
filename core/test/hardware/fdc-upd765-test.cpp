@@ -473,6 +473,33 @@ TEST(FdcUpd765, ControllerResetClearsTheHeadSelect) {
   EXPECT_EQ(status & 0x04, 0x00) << "复位后磁头选择回到 0";
 }
 
+TEST(FdcUpd765, ReadSearchDelayHoldsBusyBeforeReportingFailure) {
+  Bench bench;
+  bench.spinUp();
+  bench.specify(true);
+  bench.fdc.setReadSearchDelay(100);
+  bench.fdc.writeRegister(7, 2);  // 250kbps，与 1.44MB 盘片的 500kbps 不符
+  bench.readCommand(0, 0, 1);
+  bench.run(50);
+  EXPECT_EQ(bench.fdc.mainStatus() & MSR_READY, 0) << "搜索中途主状态保持忙";
+  bench.run(60);  // 累计超过 100 步，搜索放弃
+  ASSERT_TRUE(bench.waitMsr(MSR_READY | MSR_DIRECTION, MSR_READY | MSR_DIRECTION));
+  const auto result = bench.results(7);
+  EXPECT_NE(result[0] & 0xC0, 0x00) << "延迟后异常结束";
+  EXPECT_NE(result[1] & 0x01, 0x00) << "缺地址标记";
+}
+
+TEST(FdcUpd765, ReadSearchDelayDoesNotDelaySuccessfulReads) {
+  Bench bench;
+  bench.spinUp();
+  bench.specify(true);
+  bench.fdc.setReadSearchDelay(100);
+  bench.readCommand(0, 0, 1);  // 数据率相符，正常读
+  bench.run(2);
+  ASSERT_TRUE(bench.waitMsr(MSR_READY | MSR_DIRECTION, MSR_READY | MSR_DIRECTION, 5));
+  EXPECT_EQ(bench.get(), patternAt(0)) << "成功读不被延迟";
+}
+
 TEST(FdcUpd765, ReadIdReportsThePositionAndSize) {
   Bench bench;
   bench.spinUp();
