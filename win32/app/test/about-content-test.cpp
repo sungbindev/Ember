@@ -171,7 +171,7 @@ TEST(AboutContent, LinksStayOnOneLineAtTheMinimumWidth) {
 TEST(AboutContent, RomContributorsSectionSitsAboveTheThirdPartyTable) {
   Scene s;
   const std::string thanks = s.content->romThanksText();
-  for (const std::string name : {"钳工", "轻舞飘扬", "惊风", "流沙"}) {
+  for (const std::string name : {"钳工", "轻舞飘扬", "惊风", "流沙", "Peter"}) {
     EXPECT_NE(thanks.find(name), std::string::npos) << name;
   }
   EXPECT_GT(s.content->romHeadingBounds().y, s.content->projectLink().bounds().y);
