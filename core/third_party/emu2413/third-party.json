@@ -1,0 +1,11 @@
+{
+  "name": "emu2413",
+  "version": "1.5.9",
+  "authors": [
+    "Mitsutaka Okazaki"
+  ],
+  "license": "MIT",
+  "licenseFile": "LICENSE",
+  "homepage": "https://github.com/digital-sound-antiques/emu2413",
+  "usage": "VRC7（mapper 85）扩展音源的 OPLL/YM2413 FM 合成核，vrc7-audio 电路使用（VRC7 乐器组）；源码收录 MesenCE 中的 emu2413 副本（Core/Shared/Utilities/emu2413），按原样使用"
+}

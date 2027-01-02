@@ -1,0 +1,146 @@
+{
+  "id": "mmc3-165",
+  "name": "MMC3_165",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "publisher": "Ember",
+  "description": "MMC3 加 MMC2 式图案锁存（mapper 165）：图案页 4K，取到 -、-、- 时翻转对应半区锁存，下一次显存访问生效；左半区用 R0/R1、右半区用 R2/R4，1K 页号取高 6 位作 4K 页，页号 0 指向 4K 图案 RAM；其余同 MMC3；由 MMC3 电路的图案锁存模式实现。",
+  "host": [
+    "fc"
+  ],
+  "match": [
+    {
+      "mapper": 165
+    }
+  ],
+  "storage": [
+    {
+      "id": "prg",
+      "kind": "rom",
+      "from": "file.prg"
+    },
+    {
+      "id": "chr",
+      "kind": "rom",
+      "from": "file.chr"
+    },
+    {
+      "id": "chr-ram",
+      "kind": "ram",
+      "size": {
+        "header": "chrRam",
+        "default": 4096
+      }
+    },
+    {
+      "id": "prg-ram",
+      "kind": "ram",
+      "size": {
+        "header": "prgAny",
+        "default": 8192
+      }
+    }
+  ],
+  "windows": [
+    {
+      "id": "prg-8000",
+      "bus": "cpu",
+      "range": "$8000-$9FFF",
+      "storage": "prg",
+      "size": 8192,
+      "initial": 0,
+      "access": "r"
+    },
+    {
+      "id": "prg-a000",
+      "bus": "cpu",
+      "range": "$A000-$BFFF",
+      "storage": "prg",
+      "size": 8192,
+      "initial": 1,
+      "access": "r"
+    },
+    {
+      "id": "prg-c000",
+      "bus": "cpu",
+      "range": "$C000-$DFFF",
+      "storage": "prg",
+      "size": 8192,
+      "initial": -2,
+      "access": "r"
+    },
+    {
+      "id": "prg-e000",
+      "bus": "cpu",
+      "range": "$E000-$FFFF",
+      "storage": "prg",
+      "size": 8192,
+      "initial": -1,
+      "access": "r"
+    },
+    {
+      "id": "chr-0000",
+      "bus": "ppu",
+      "range": "$0000-$0FFF",
+      "storage": [
+        "chr",
+        "chr-ram"
+      ],
+      "size": 4096,
+      "initial": 0,
+      "access": "rw"
+    },
+    {
+      "id": "chr-1000",
+      "bus": "ppu",
+      "range": "$1000-$1FFF",
+      "storage": [
+        "chr",
+        "chr-ram"
+      ],
+      "size": 4096,
+      "initial": 0,
+      "access": "rw"
+    },
+    {
+      "id": "prg-ram",
+      "bus": "cpu",
+      "range": "$6000-$7FFF",
+      "storage": "prg-ram",
+      "size": 8192,
+      "initial": 0,
+      "access": "rw"
+    }
+  ],
+  "registers": [
+    {
+      "bus": "cpu",
+      "range": "$8000-$FFFF",
+      "write": {
+        "circuit": "mmc3"
+      }
+    }
+  ],
+  "circuits": [
+    {
+      "id": "mmc3",
+      "type": "mmc3",
+      "chrLatch": true,
+      "wire": {
+        "prg": [
+          "prg-8000",
+          "prg-a000",
+          "prg-c000",
+          "prg-e000"
+        ],
+        "chr": [
+          "chr-0000",
+          "chr-1000"
+        ],
+        "mirroring": true,
+        "ram": "prg-ram"
+      }
+    }
+  ],
+  "nametable": "header"
+}

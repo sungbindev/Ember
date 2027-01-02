@@ -1,0 +1,188 @@
+{
+  "id": "bmc70in1",
+  "name": "BMC 70-in-1",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "publisher": "Ember",
+  "description": "70 合 1 卡（mapper 236）：+ 写入按地址译码，位 14 为 1 时位 5-4 是 bank 模式、位 2-0 是内层 16K 程序页；为 0 时位 5 选镜像，有 CHR ROM 时位 2-0 选 8K 图案页、没有时位 1-0 是外层块；模式 1 读 ROM 的地址低 4 位被 DIP 开关替换；复位清模式与外层块。",
+  "host": [
+    "fc"
+  ],
+  "match": [
+    {
+      "mapper": 236
+    }
+  ],
+  "storage": [
+    {
+      "id": "prg",
+      "kind": "rom",
+      "from": "file.prg"
+    },
+    {
+      "id": "chr",
+      "kind": "rom",
+      "from": "file.chr",
+      "fallback": {
+        "kind": "ram",
+        "size": {
+          "header": "chrRam",
+          "default": 8192
+        }
+      }
+    }
+  ],
+  "windows": [
+    {
+      "id": "prg-8000",
+      "bus": "cpu",
+      "range": "$8000-$BFFF",
+      "storage": "prg",
+      "size": 16384,
+      "initial": 0,
+      "access": "r",
+      "remap": {
+        "state": "mode",
+        "mask": 48,
+        "value": 16,
+        "bits": 4,
+        "from": "dip"
+      }
+    },
+    {
+      "id": "prg-c000",
+      "bus": "cpu",
+      "range": "$C000-$FFFF",
+      "storage": "prg",
+      "size": 16384,
+      "initial": 7,
+      "access": "r",
+      "remap": {
+        "state": "mode",
+        "mask": 48,
+        "value": 16,
+        "bits": 4,
+        "from": "dip"
+      }
+    },
+    {
+      "id": "chr",
+      "bus": "ppu",
+      "range": "$0000-$1FFF",
+      "storage": "chr",
+      "size": 8192,
+      "initial": 0,
+      "access": "rw"
+    }
+  ],
+  "registers": [
+    {
+      "bus": "cpu",
+      "range": "$8000-$FFFF",
+      "write": true
+    }
+  ],
+  "state": [
+    {
+      "name": "mode",
+      "bits": 8,
+      "description": "bank 模式（地址位 5-4）"
+    },
+    {
+      "name": "outer",
+      "bits": 8,
+      "description": "外层块（没有 CHR ROM 时地址位 1-0 <<3）"
+    },
+    {
+      "name": "prg",
+      "bits": 8,
+      "description": "内层程序页（地址位 2-0）"
+    },
+    {
+      "name": "chrReg",
+      "bits": 8,
+      "description": "8K 图案页（有 CHR ROM 时地址位 2-0）"
+    },
+    {
+      "name": "dip",
+      "bits": 4,
+      "description": "DIP 开关（模式 1 读 ROM 时替换地址低 4 位）"
+    }
+  ],
+  "settings": [
+    {
+      "key": "dip",
+      "label": "DIP 开关",
+      "kind": "choice",
+      "default": "0",
+      "description": "卡带上 4 个 DIP 开关的位置，模式 1 读程序 ROM 时替换地址低 4 位。",
+      "options": [
+        {
+          "value": "0",
+          "label": "0（全部关）"
+        },
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {
+          "value": "3",
+          "label": "3"
+        },
+        {
+          "value": "4",
+          "label": "4"
+        },
+        {
+          "value": "5",
+          "label": "5"
+        },
+        {
+          "value": "6",
+          "label": "6"
+        },
+        {
+          "value": "7",
+          "label": "7"
+        },
+        {
+          "value": "8",
+          "label": "8"
+        },
+        {
+          "value": "9",
+          "label": "9"
+        },
+        {
+          "value": "10",
+          "label": "10"
+        },
+        {
+          "value": "11",
+          "label": "11"
+        },
+        {
+          "value": "12",
+          "label": "12"
+        },
+        {
+          "value": "13",
+          "label": "13"
+        },
+        {
+          "value": "14",
+          "label": "14"
+        },
+        {
+          "value": "15",
+          "label": "15（全部开）"
+        }
+      ]
+    }
+  ],
+  "nametable": "header"
+}

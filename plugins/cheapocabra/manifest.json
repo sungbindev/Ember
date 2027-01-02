@@ -1,0 +1,30 @@
+{
+  "id": "cheapocabra",
+  "name": "Cheapocabra",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "publisher": "Ember",
+  "description": "Cheapocabra（GTROM，mapper 111）：$5000-$5FFF 与 $7000-$7FFF 写入选 32K 程序页（位 3-0）、8K 图案 RAM 页（位 4）与名称表（位 5 选 16K 名称表显存的前后一半，4 个 1K 页依次对应）；$8000 起的写入是闪存命令（SST39SF040，含厂商 ID 读），改动存成 IPS 差异文件。", 
+  "host": ["fc"],
+  "match": [
+    { "mapper": 111 }
+  ],
+  "storage": [
+    { "id": "prg", "kind": "rom", "from": "file.prg", "flash": true },
+    { "id": "chr", "kind": "ram", "size": 16384 },
+    { "id": "ntram", "kind": "ram", "size": 16384 }
+  ],
+  "windows": [
+    { "id": "prg-8000-32k", "bus": "cpu", "range": "$8000-$FFFF", "storage": "prg", "size": 32768, "initial": 0, "access": "r" },
+    { "id": "chr-0000", "bus": "ppu", "range": "$0000-$1FFF", "storage": "chr", "size": 8192, "initial": 0, "access": "rw" }
+  ],
+  "registers": [
+    { "bus": "cpu", "range": "$5000-$5FFF", "write": true },
+    { "bus": "cpu", "range": "$7000-$7FFF", "write": true },
+    { "bus": "cpu", "range": "$8000-$FFFF", "write": true }
+  ],
+  "state": [
+    { "name": "prgReg", "bits": 8, "description": "当前 32K 程序页（低 4 位），闪存命令按它定位芯片内偏移" }
+  ],
+  "nametable": "custom"
+}

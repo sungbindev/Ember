@@ -1,0 +1,273 @@
+{
+  "id": "namco163",
+  "name": "Namco 163",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "publisher": "Ember",
+  "description": "Namco 163/175/340（mapper 19、210）：4 个 8K 程序页（$E000/$E800/$F000 选，$F800 固定最后一页），12 个 1K 图案页（$8000-$D800），图案页号 $E0 以上用主板显存页；15 位递增 IRQ 计数器（$5000/$5800，位 15 允许）；$6000-$7FFF 的 8K RAM 分 4 个 2K 块写保护；19 号带 8 声道波形扩展音源（namco163-audio 电路，$4800/$F800/$E000）；210 号按子编号分 175/340（无音源），340 的镜像由 $E000 高 2 位选。",
+  "host": [
+    "fc"
+  ],
+  "match": [
+    {
+      "mapper": 19
+    },
+    {
+      "mapper": 210
+    }
+  ],
+  "storage": [
+    {
+      "id": "prg",
+      "kind": "rom",
+      "from": "file.prg"
+    },
+    {
+      "id": "chr",
+      "kind": "rom",
+      "from": "file.chr",
+      "fallback": {
+        "kind": "ram",
+        "size": {
+          "header": "chrRam",
+          "default": 8192
+        }
+      }
+    },
+    {
+      "id": "prg-ram",
+      "kind": "ram",
+      "size": {
+        "header": "prgAny",
+        "default": 8192
+      }
+    },
+    {
+      "id": "ciram",
+      "kind": "ram",
+      "size": 2048
+    }
+  ],
+  "windows": [
+    {
+      "id": "prg-8000",
+      "bus": "cpu",
+      "range": "$8000-$9FFF",
+      "storage": "prg",
+      "size": 8192,
+      "initial": 0,
+      "access": "r"
+    },
+    {
+      "id": "prg-a000",
+      "bus": "cpu",
+      "range": "$A000-$BFFF",
+      "storage": "prg",
+      "size": 8192,
+      "initial": 0,
+      "access": "r"
+    },
+    {
+      "id": "prg-c000",
+      "bus": "cpu",
+      "range": "$C000-$DFFF",
+      "storage": "prg",
+      "size": 8192,
+      "initial": 0,
+      "access": "r"
+    },
+    {
+      "id": "prg-e000",
+      "bus": "cpu",
+      "range": "$E000-$FFFF",
+      "storage": "prg",
+      "size": 8192,
+      "initial": -1,
+      "access": "r"
+    },
+    {
+      "id": "ram-6000",
+      "bus": "cpu",
+      "range": "$6000-$67FF",
+      "storage": "prg-ram",
+      "size": 2048,
+      "initial": 0,
+      "access": "rw"
+    },
+    {
+      "id": "ram-6800",
+      "bus": "cpu",
+      "range": "$6800-$6FFF",
+      "storage": "prg-ram",
+      "size": 2048,
+      "initial": 1,
+      "access": "rw"
+    },
+    {
+      "id": "ram-7000",
+      "bus": "cpu",
+      "range": "$7000-$77FF",
+      "storage": "prg-ram",
+      "size": 2048,
+      "initial": 2,
+      "access": "rw"
+    },
+    {
+      "id": "ram-7800",
+      "bus": "cpu",
+      "range": "$7800-$7FFF",
+      "storage": "prg-ram",
+      "size": 2048,
+      "initial": 3,
+      "access": "rw"
+    },
+    {
+      "id": "chr-0000",
+      "bus": "ppu",
+      "range": "$0000-$03FF",
+      "storage": [
+        "chr",
+        "ciram"
+      ],
+      "size": 1024,
+      "initial": 0,
+      "access": "rw"
+    },
+    {
+      "id": "chr-0400",
+      "bus": "ppu",
+      "range": "$0400-$07FF",
+      "storage": [
+        "chr",
+        "ciram"
+      ],
+      "size": 1024,
+      "initial": 0,
+      "access": "rw"
+    },
+    {
+      "id": "chr-0800",
+      "bus": "ppu",
+      "range": "$0800-$0BFF",
+      "storage": [
+        "chr",
+        "ciram"
+      ],
+      "size": 1024,
+      "initial": 0,
+      "access": "rw"
+    },
+    {
+      "id": "chr-0c00",
+      "bus": "ppu",
+      "range": "$0C00-$0FFF",
+      "storage": [
+        "chr",
+        "ciram"
+      ],
+      "size": 1024,
+      "initial": 0,
+      "access": "rw"
+    },
+    {
+      "id": "chr-1000",
+      "bus": "ppu",
+      "range": "$1000-$13FF",
+      "storage": [
+        "chr",
+        "ciram"
+      ],
+      "size": 1024,
+      "initial": 0,
+      "access": "rw"
+    },
+    {
+      "id": "chr-1400",
+      "bus": "ppu",
+      "range": "$1400-$17FF",
+      "storage": [
+        "chr",
+        "ciram"
+      ],
+      "size": 1024,
+      "initial": 0,
+      "access": "rw"
+    },
+    {
+      "id": "chr-1800",
+      "bus": "ppu",
+      "range": "$1800-$1BFF",
+      "storage": [
+        "chr",
+        "ciram"
+      ],
+      "size": 1024,
+      "initial": 0,
+      "access": "rw"
+    },
+    {
+      "id": "chr-1c00",
+      "bus": "ppu",
+      "range": "$1C00-$1FFF",
+      "storage": [
+        "chr",
+        "ciram"
+      ],
+      "size": 1024,
+      "initial": 0,
+      "access": "rw"
+    }
+  ],
+  "registers": [
+    {
+      "bus": "cpu",
+      "range": "$4800-$5FFF",
+      "read": true,
+      "write": true
+    },
+    {
+      "bus": "cpu",
+      "range": "$8000-$FFFF",
+      "write": true
+    }
+  ],
+  "state": [
+    {
+      "name": "variant",
+      "bits": 2,
+      "description": "0=163 1=175 2=340"
+    },
+    {
+      "name": "writeProtect",
+      "bits": 8,
+      "description": "RAM 写保护"
+    },
+    {
+      "name": "lowNt",
+      "bits": 1,
+      "description": "低半区图案页不用显存（$E800 位 6）"
+    },
+    {
+      "name": "highNt",
+      "bits": 1,
+      "description": "高半区图案页不用显存（$E800 位 7）"
+    },
+    {
+      "name": "irqLow",
+      "bits": 8,
+      "description": "IRQ 计数器低 8 位"
+    },
+    {
+      "name": "irqHigh",
+      "bits": 8,
+      "description": "IRQ 计数器高 8 位（位 7 允许）"
+    }
+  ],
+  "circuits": [
+    {
+      "id": "audio",
+      "type": "namco163-audio"
+    }
+  ],
+  "nametable": "custom"
+}

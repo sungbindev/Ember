@@ -1,0 +1,28 @@
+{
+  "id": "un-rom512",
+  "name": "UNROM 512",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "publisher": "Ember",
+  "description": "UNROM 512（mapper 30）：$8000-$FFFF 写入选 16K 程序页（位 4-0）、8K 图案 RAM 页（位 6-5，共 32K）与镜像位（位 7，仅子 mapper 3）；$C000 固定最后一页；带电池时 $8000-$BFFF 的写入是闪存命令（SST39SF040，含厂商 ID 读），改动存成 IPS 差异文件。", 
+  "host": ["fc"],
+  "match": [
+    { "mapper": 30 }
+  ],
+  "storage": [
+    { "id": "prg", "kind": "rom", "from": "file.prg", "flash": true },
+    { "id": "chr", "kind": "ram", "size": 32768 }
+  ],
+  "windows": [
+    { "id": "prg-8000-16k", "bus": "cpu", "range": "$8000-$BFFF", "storage": "prg", "size": 16384, "initial": 0, "access": "r" },
+    { "id": "prg-c000-16k", "bus": "cpu", "range": "$C000-$FFFF", "storage": "prg", "size": 16384, "initial": -1, "access": "r" },
+    { "id": "chr-0000", "bus": "ppu", "range": "$0000-$1FFF", "storage": "chr", "size": 8192, "initial": 0, "access": "rw" }
+  ],
+  "registers": [
+    { "bus": "cpu", "range": "$8000-$FFFF", "write": true }
+  ],
+  "state": [
+    { "name": "prgBank", "bits": 8, "description": "当前 16K 程序页（低 5 位），闪存命令按它定位芯片内偏移" }
+  ],
+  "nametable": "header"
+}

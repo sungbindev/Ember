@@ -1,0 +1,11 @@
+{
+  "name": "spandsp",
+  "version": "51c5f41（FreeSWITCH 分支，2026-12）",
+  "authors": [
+    "Steve Underwood"
+  ],
+  "license": "LGPL-2.1",
+  "licenseFile": "LICENSE",
+  "homepage": "https://github.com/freeswitch/spandsp",
+  "usage": "调制解调器的线路信号：V.21、V.22、V.22bis 调制解调、按键拨号音的产生与检测、应答音与信号音（core/src/logic/hardware/modem-hayes）；本目录只放这些功能用到的源码与头文件，源码未修改，MSVC 兼容头在 msvc/，在 generated/（由 tools/spandsp/gen-tables.mjs 生成）"
+}

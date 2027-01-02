@@ -1,0 +1,106 @@
+{
+  "id": "nanjing",
+  "name": "Nanjing",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "publisher": "Ember",
+  "description": "南京板（mapper 163）：寄存器在 -（地址按  屏蔽， 例外）；r0 低 4 位与 r2 低 4 位拼成 32K 程序页；r0 位 7 允许扫描线 127、239 的点 257 起自动切 4K 图案页； 从非零写为零翻转防拷贝触发器；读寄存器返回寄存器拼成的防拷贝值。",
+  "host": [
+    "fc"
+  ],
+  "match": [
+    {
+      "mapper": 163
+    }
+  ],
+  "storage": [
+    {
+      "id": "prg",
+      "kind": "rom",
+      "from": "file.prg"
+    },
+    {
+      "id": "chr",
+      "kind": "rom",
+      "from": "file.chr",
+      "fallback": {
+        "kind": "ram",
+        "size": {
+          "header": "chrRam",
+          "default": 8192
+        }
+      }
+    }
+  ],
+  "windows": [
+    {
+      "id": "prg",
+      "bus": "cpu",
+      "range": "$8000-$FFFF",
+      "storage": "prg",
+      "size": 32768,
+      "initial": 0,
+      "access": "r"
+    },
+    {
+      "id": "chr-0000",
+      "bus": "ppu",
+      "range": "$0000-$0FFF",
+      "storage": "chr",
+      "size": 4096,
+      "initial": 0,
+      "access": "rw"
+    },
+    {
+      "id": "chr-1000",
+      "bus": "ppu",
+      "range": "$1000-$1FFF",
+      "storage": "chr",
+      "size": 4096,
+      "initial": 0,
+      "access": "rw"
+    }
+  ],
+  "registers": [
+    {
+      "bus": "cpu",
+      "range": "$5000-$5FFF",
+      "read": true,
+      "write": true
+    }
+  ],
+  "state": [
+    {
+      "name": "r0",
+      "bits": 8,
+      "description": "$5000 组：低 4 位程序页低位，位 7 允许扫描线自动切图案页"
+    },
+    {
+      "name": "r1",
+      "bits": 8,
+      "description": "$5100 组（写 6 时程序页切到 3）"
+    },
+    {
+      "name": "r2",
+      "bits": 8,
+      "description": "$5200 组：低 4 位程序页高位"
+    },
+    {
+      "name": "r3",
+      "bits": 8,
+      "description": "$5300 组"
+    },
+    {
+      "name": "r4",
+      "bits": 8,
+      "description": "$5101：从非零写为零翻转触发器"
+    },
+    {
+      "name": "toggle",
+      "bits": 1,
+      "description": "防拷贝触发器（上电为 1）",
+      "initial": 1
+    }
+  ],
+  "nametable": "header"
+}

@@ -1,0 +1,404 @@
+{
+  "id": "jy-company",
+  "name": "JY Company",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "publisher": "Ember",
+  "description": "JY 公司 ASIC 多合一卡（mapper 90、209、211）：4 个程序页寄存器与 4 种程序模式、8 组 16 位图案页寄存器与 4 种图案模式、图案块模式；名称表可逐槽映射到图案 ROM 或主板显存（211 恒逐槽、90 恒不）；209 有 MMC2 式图案锁存；- 乘法器与暂存字节；IRQ 计数器由 jy-irq 电路实现。",
+  "host": [
+    "fc"
+  ],
+  "match": [
+    {
+      "mapper": 90
+    },
+    {
+      "mapper": 209
+    },
+    {
+      "mapper": 211
+    }
+  ],
+  "storage": [
+    {
+      "id": "prg",
+      "kind": "rom",
+      "from": "file.prg"
+    },
+    {
+      "id": "chr",
+      "kind": "rom",
+      "from": "file.chr",
+      "fallback": {
+        "kind": "ram",
+        "size": {
+          "header": "chrRam",
+          "default": 8192
+        }
+      }
+    }
+  ],
+  "windows": [
+    {
+      "id": "prg-6000",
+      "bus": "cpu",
+      "range": "$6000-$7FFF",
+      "storage": "prg",
+      "size": 8192,
+      "initial": 0,
+      "access": "r"
+    },
+    {
+      "id": "prg-8000",
+      "bus": "cpu",
+      "range": "$8000-$9FFF",
+      "storage": "prg",
+      "size": 8192,
+      "initial": -4,
+      "access": "r"
+    },
+    {
+      "id": "prg-a000",
+      "bus": "cpu",
+      "range": "$A000-$BFFF",
+      "storage": "prg",
+      "size": 8192,
+      "initial": -3,
+      "access": "r"
+    },
+    {
+      "id": "prg-c000",
+      "bus": "cpu",
+      "range": "$C000-$DFFF",
+      "storage": "prg",
+      "size": 8192,
+      "initial": -2,
+      "access": "r"
+    },
+    {
+      "id": "prg-e000",
+      "bus": "cpu",
+      "range": "$E000-$FFFF",
+      "storage": "prg",
+      "size": 8192,
+      "initial": -1,
+      "access": "r"
+    },
+    {
+      "id": "chr-0000",
+      "bus": "ppu",
+      "range": "$0000-$03FF",
+      "storage": "chr",
+      "size": 1024,
+      "initial": 0,
+      "access": "rw"
+    },
+    {
+      "id": "chr-0400",
+      "bus": "ppu",
+      "range": "$0400-$07FF",
+      "storage": "chr",
+      "size": 1024,
+      "initial": 1,
+      "access": "rw"
+    },
+    {
+      "id": "chr-0800",
+      "bus": "ppu",
+      "range": "$0800-$0BFF",
+      "storage": "chr",
+      "size": 1024,
+      "initial": 2,
+      "access": "rw"
+    },
+    {
+      "id": "chr-0c00",
+      "bus": "ppu",
+      "range": "$0C00-$0FFF",
+      "storage": "chr",
+      "size": 1024,
+      "initial": 3,
+      "access": "rw"
+    },
+    {
+      "id": "chr-1000",
+      "bus": "ppu",
+      "range": "$1000-$13FF",
+      "storage": "chr",
+      "size": 1024,
+      "initial": 4,
+      "access": "rw"
+    },
+    {
+      "id": "chr-1400",
+      "bus": "ppu",
+      "range": "$1400-$17FF",
+      "storage": "chr",
+      "size": 1024,
+      "initial": 5,
+      "access": "rw"
+    },
+    {
+      "id": "chr-1800",
+      "bus": "ppu",
+      "range": "$1800-$1BFF",
+      "storage": "chr",
+      "size": 1024,
+      "initial": 6,
+      "access": "rw"
+    },
+    {
+      "id": "chr-1c00",
+      "bus": "ppu",
+      "range": "$1C00-$1FFF",
+      "storage": "chr",
+      "size": 1024,
+      "initial": 7,
+      "access": "rw"
+    }
+  ],
+  "registers": [
+    {
+      "bus": "cpu",
+      "range": "$5000-$5FFF",
+      "read": true,
+      "write": true
+    },
+    {
+      "bus": "cpu",
+      "range": "$8000-$FFFF",
+      "write": true
+    }
+  ],
+  "state": [
+    {
+      "name": "prg0",
+      "bits": 7,
+      "description": "$8000 组程序页 0"
+    },
+    {
+      "name": "prg1",
+      "bits": 7,
+      "description": "$8001 组程序页 1"
+    },
+    {
+      "name": "prg2",
+      "bits": 7,
+      "description": "$8002 组程序页 2"
+    },
+    {
+      "name": "prg3",
+      "bits": 7,
+      "description": "$8003 组程序页 3（固定页替代位与 $6000 窗口用）"
+    },
+    {
+      "name": "chrLo0",
+      "bits": 8,
+      "description": "$9000 组图案页 0 低 8 位"
+    },
+    {
+      "name": "chrLo1",
+      "bits": 8,
+      "description": "$9001 组图案页 1 低 8 位"
+    },
+    {
+      "name": "chrLo2",
+      "bits": 8,
+      "description": "$9002 组图案页 2 低 8 位"
+    },
+    {
+      "name": "chrLo3",
+      "bits": 8,
+      "description": "$9003 组图案页 3 低 8 位"
+    },
+    {
+      "name": "chrLo4",
+      "bits": 8,
+      "description": "$9004 组图案页 4 低 8 位"
+    },
+    {
+      "name": "chrLo5",
+      "bits": 8,
+      "description": "$9005 组图案页 5 低 8 位"
+    },
+    {
+      "name": "chrLo6",
+      "bits": 8,
+      "description": "$9006 组图案页 6 低 8 位"
+    },
+    {
+      "name": "chrLo7",
+      "bits": 8,
+      "description": "$9007 组图案页 7 低 8 位"
+    },
+    {
+      "name": "chrHi0",
+      "bits": 8,
+      "description": "$A000 组图案页 0 高 8 位"
+    },
+    {
+      "name": "chrHi1",
+      "bits": 8,
+      "description": "$A001 组图案页 1 高 8 位"
+    },
+    {
+      "name": "chrHi2",
+      "bits": 8,
+      "description": "$A002 组图案页 2 高 8 位"
+    },
+    {
+      "name": "chrHi3",
+      "bits": 8,
+      "description": "$A003 组图案页 3 高 8 位"
+    },
+    {
+      "name": "chrHi4",
+      "bits": 8,
+      "description": "$A004 组图案页 4 高 8 位"
+    },
+    {
+      "name": "chrHi5",
+      "bits": 8,
+      "description": "$A005 组图案页 5 高 8 位"
+    },
+    {
+      "name": "chrHi6",
+      "bits": 8,
+      "description": "$A006 组图案页 6 高 8 位"
+    },
+    {
+      "name": "chrHi7",
+      "bits": 8,
+      "description": "$A007 组图案页 7 高 8 位"
+    },
+    {
+      "name": "ntLo0",
+      "bits": 8,
+      "description": "$B000 组名称表 0 低 8 位（位 0 显存页，位 7 与 $D002 比较）"
+    },
+    {
+      "name": "ntLo1",
+      "bits": 8,
+      "description": "$B001 组名称表 1 低 8 位"
+    },
+    {
+      "name": "ntLo2",
+      "bits": 8,
+      "description": "$B002 组名称表 2 低 8 位"
+    },
+    {
+      "name": "ntLo3",
+      "bits": 8,
+      "description": "$B003 组名称表 3 低 8 位"
+    },
+    {
+      "name": "ntHi0",
+      "bits": 8,
+      "description": "$B004 组名称表 0 高 8 位"
+    },
+    {
+      "name": "ntHi1",
+      "bits": 8,
+      "description": "$B005 组名称表 1 高 8 位"
+    },
+    {
+      "name": "ntHi2",
+      "bits": 8,
+      "description": "$B006 组名称表 2 高 8 位"
+    },
+    {
+      "name": "ntHi3",
+      "bits": 8,
+      "description": "$B007 组名称表 3 高 8 位"
+    },
+    {
+      "name": "latch0",
+      "bits": 3,
+      "description": "左半区图案锁存（209 号，选图案页寄存器号）"
+    },
+    {
+      "name": "latch1",
+      "bits": 3,
+      "description": "右半区图案锁存（209 号，上电为 4）",
+      "initial": 4
+    },
+    {
+      "name": "prgMode",
+      "bits": 3,
+      "description": "$D000 位 2-0：程序模式（低 2 位）与固定页替代（位 2）"
+    },
+    {
+      "name": "chrMode",
+      "bits": 2,
+      "description": "$D000 位 4-3：图案模式"
+    },
+    {
+      "name": "blockMode",
+      "bits": 1,
+      "description": "$D003 位 5 为 0 时图案块模式"
+    },
+    {
+      "name": "block",
+      "bits": 3,
+      "description": "$D003 的图案块号（位 4-3 与位 0 拼成）"
+    },
+    {
+      "name": "mirrorChr",
+      "bits": 1,
+      "description": "$D003 位 7：图案模式 2/3 时寄存器 2、3 改用 0、1"
+    },
+    {
+      "name": "mirroringReg",
+      "bits": 2,
+      "description": "$D001：0 垂直 1 水平 2 单屏 0 3 单屏 1"
+    },
+    {
+      "name": "advanced",
+      "bits": 1,
+      "description": "$D000 位 5：名称表逐槽控制"
+    },
+    {
+      "name": "disableNtRam",
+      "bits": 1,
+      "description": "$D000 位 6：名称表全部映射到图案 ROM"
+    },
+    {
+      "name": "ntRamSelect",
+      "bits": 8,
+      "description": "$D002 位 7：与名称表寄存器位 7 比较选主板显存"
+    },
+    {
+      "name": "mul1",
+      "bits": 8,
+      "description": "$5800 乘法 operand 1"
+    },
+    {
+      "name": "mul2",
+      "bits": 8,
+      "description": "$5801 乘法 operand 2"
+    },
+    {
+      "name": "regRam",
+      "bits": 8,
+      "description": "$5803 可读写暂存字节"
+    },
+    {
+      "name": "enable6000",
+      "bits": 1,
+      "description": "$D000 位 7：$6000-$7FFF 映射程序 ROM"
+    }
+  ],
+  "circuits": [
+    {
+      "id": "irq",
+      "type": "jy-irq"
+    }
+  ],
+  "videoWatch": [
+    {
+      "id": "latch",
+      "on": "chrLatch"
+    }
+  ],
+  "nametable": "custom"
+}

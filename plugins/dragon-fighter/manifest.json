@@ -1,0 +1,158 @@
+{
+  "id": "dragon-fighter",
+  "name": "Dragon Fighter",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "publisher": "Ember",
+  "description": "MMC3 加外层寄存器（mapper 292）：- 偶地址写外层寄存器 0，偶地址读按其位 7-5 把工作 RAM 的  或  取进外层寄存器 1 或 2，读出 0； 程序页是外层 0 低 5 位； 的 2K 图案页异或外层 1， 按外层 2 位 6 加高位，- 是外层 2 低 6 位的 4K 页。",
+  "host": [
+    "fc"
+  ],
+  "match": [
+    {
+      "mapper": 292
+    }
+  ],
+  "storage": [
+    {
+      "id": "prg",
+      "kind": "rom",
+      "from": "file.prg"
+    },
+    {
+      "id": "chr",
+      "kind": "rom",
+      "from": "file.chr",
+      "fallback": {
+        "kind": "ram",
+        "size": {
+          "header": "chrRam",
+          "default": 8192
+        }
+      }
+    },
+    {
+      "id": "prg-ram",
+      "kind": "ram",
+      "size": {
+        "header": "prgAny",
+        "default": 8192
+      }
+    }
+  ],
+  "windows": [
+    {
+      "id": "prg-8000",
+      "bus": "cpu",
+      "range": "$8000-$9FFF",
+      "storage": "prg",
+      "size": 8192,
+      "initial": 0,
+      "access": "r"
+    },
+    {
+      "id": "prg-a000",
+      "bus": "cpu",
+      "range": "$A000-$BFFF",
+      "storage": "prg",
+      "size": 8192,
+      "initial": 1,
+      "access": "r"
+    },
+    {
+      "id": "prg-c000",
+      "bus": "cpu",
+      "range": "$C000-$DFFF",
+      "storage": "prg",
+      "size": 8192,
+      "initial": -2,
+      "access": "r"
+    },
+    {
+      "id": "prg-e000",
+      "bus": "cpu",
+      "range": "$E000-$FFFF",
+      "storage": "prg",
+      "size": 8192,
+      "initial": -1,
+      "access": "r"
+    },
+    {
+      "id": "chr-0000",
+      "bus": "ppu",
+      "range": "$0000-$07FF",
+      "storage": "chr",
+      "size": 2048,
+      "initial": 0,
+      "access": "rw"
+    },
+    {
+      "id": "chr-0800",
+      "bus": "ppu",
+      "range": "$0800-$0FFF",
+      "storage": "chr",
+      "size": 2048,
+      "initial": 0,
+      "access": "rw"
+    },
+    {
+      "id": "chr-1000",
+      "bus": "ppu",
+      "range": "$1000-$1FFF",
+      "storage": "chr",
+      "size": 4096,
+      "initial": 0,
+      "access": "rw"
+    },
+    {
+      "id": "prg-ram",
+      "bus": "cpu",
+      "range": "$7000-$7FFF",
+      "storage": "prg-ram",
+      "size": 4096,
+      "initial": 1,
+      "access": "rw"
+    }
+  ],
+  "registers": [
+    {
+      "bus": "cpu",
+      "range": "$6000-$6FFF",
+      "read": true,
+      "write": true
+    },
+    {
+      "bus": "cpu",
+      "range": "$8000-$FFFF",
+      "write": true
+    }
+  ],
+  "state": [
+    {
+      "name": "ex0",
+      "bits": 8,
+      "description": "$6000-$6FFF 偶地址写入的外层寄存器（低 5 位选 $8000 的程序页，位 7-5 选读时取哪个单元）"
+    },
+    {
+      "name": "ex1",
+      "bits": 8,
+      "description": "读偶地址时从工作 RAM $6A 取进的值（异或 $0000 的 2K 图案页号）"
+    },
+    {
+      "name": "ex2",
+      "bits": 8,
+      "description": "读偶地址时从工作 RAM $FF 取进的值（位 6 加进 $0800 的图案页号，低 6 位选 $1000 的 4K 图案页）"
+    }
+  ],
+  "circuits": [
+    {
+      "id": "mmc3",
+      "type": "mmc3",
+      "wire": {
+        "mirroring": true,
+        "ram": "prg-ram"
+      }
+    }
+  ],
+  "nametable": "header"
+}

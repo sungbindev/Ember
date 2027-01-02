@@ -1,0 +1,211 @@
+{
+  "id": "sunsoft-fme7",
+  "name": "Sunsoft FME-7",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "publisher": "Ember",
+  "description": "Sunsoft FME-7（mapper 69）：$8000 选命令、$A000 写数据；命令 0-7 选 8 个 1K 图案页，9-11 选 3 个 8K 程序页（$E000 固定最后一页），8 控制 $6000 窗口（位 6 选 32K RAM 或程序 ROM、位 7 写允许、低 6 位页号），12 镜像，13 IRQ 允许与计数允许，14-15 装 16 位递减 IRQ 计数器；$C000/$E000 是 5B 扩展音源（3 方波加噪声与包络）由 sunsoft-5b 电路实现。",
+  "host": [
+    "fc"
+  ],
+  "match": [
+    {
+      "mapper": 69
+    }
+  ],
+  "storage": [
+    {
+      "id": "prg",
+      "kind": "rom",
+      "from": "file.prg"
+    },
+    {
+      "id": "chr",
+      "kind": "rom",
+      "from": "file.chr",
+      "fallback": {
+        "kind": "ram",
+        "size": {
+          "header": "chrRam",
+          "default": 8192
+        }
+      }
+    },
+    {
+      "id": "prg-ram",
+      "kind": "ram",
+      "size": {
+        "header": "prgAny",
+        "default": 32768
+      }
+    }
+  ],
+  "windows": [
+    {
+      "id": "prg-6000",
+      "bus": "cpu",
+      "range": "$6000-$7FFF",
+      "storage": [
+        "prg",
+        "prg-ram"
+      ],
+      "size": 8192,
+      "initial": 0,
+      "access": "rw"
+    },
+    {
+      "id": "prg-8000",
+      "bus": "cpu",
+      "range": "$8000-$9FFF",
+      "storage": "prg",
+      "size": 8192,
+      "initial": 0,
+      "access": "r"
+    },
+    {
+      "id": "prg-a000",
+      "bus": "cpu",
+      "range": "$A000-$BFFF",
+      "storage": "prg",
+      "size": 8192,
+      "initial": 0,
+      "access": "r"
+    },
+    {
+      "id": "prg-c000",
+      "bus": "cpu",
+      "range": "$C000-$DFFF",
+      "storage": "prg",
+      "size": 8192,
+      "initial": 0,
+      "access": "r"
+    },
+    {
+      "id": "prg-e000",
+      "bus": "cpu",
+      "range": "$E000-$FFFF",
+      "storage": "prg",
+      "size": 8192,
+      "initial": -1,
+      "access": "r"
+    },
+    {
+      "id": "chr-0000",
+      "bus": "ppu",
+      "range": "$0000-$03FF",
+      "storage": "chr",
+      "size": 1024,
+      "initial": 0,
+      "access": "rw"
+    },
+    {
+      "id": "chr-0400",
+      "bus": "ppu",
+      "range": "$0400-$07FF",
+      "storage": "chr",
+      "size": 1024,
+      "initial": 0,
+      "access": "rw"
+    },
+    {
+      "id": "chr-0800",
+      "bus": "ppu",
+      "range": "$0800-$0BFF",
+      "storage": "chr",
+      "size": 1024,
+      "initial": 0,
+      "access": "rw"
+    },
+    {
+      "id": "chr-0c00",
+      "bus": "ppu",
+      "range": "$0C00-$0FFF",
+      "storage": "chr",
+      "size": 1024,
+      "initial": 0,
+      "access": "rw"
+    },
+    {
+      "id": "chr-1000",
+      "bus": "ppu",
+      "range": "$1000-$13FF",
+      "storage": "chr",
+      "size": 1024,
+      "initial": 0,
+      "access": "rw"
+    },
+    {
+      "id": "chr-1400",
+      "bus": "ppu",
+      "range": "$1400-$17FF",
+      "storage": "chr",
+      "size": 1024,
+      "initial": 0,
+      "access": "rw"
+    },
+    {
+      "id": "chr-1800",
+      "bus": "ppu",
+      "range": "$1800-$1BFF",
+      "storage": "chr",
+      "size": 1024,
+      "initial": 0,
+      "access": "rw"
+    },
+    {
+      "id": "chr-1c00",
+      "bus": "ppu",
+      "range": "$1C00-$1FFF",
+      "storage": "chr",
+      "size": 1024,
+      "initial": 0,
+      "access": "rw"
+    }
+  ],
+  "registers": [
+    {
+      "bus": "cpu",
+      "range": "$8000-$FFFF",
+      "write": true
+    }
+  ],
+  "state": [
+    {
+      "name": "command",
+      "bits": 4,
+      "description": "$8000 选的命令号"
+    },
+    {
+      "name": "ram",
+      "bits": 8,
+      "description": "命令 8：$6000 窗口控制"
+    },
+    {
+      "name": "irqEnable",
+      "bits": 1,
+      "description": "IRQ 允许（命令 13 位 0）"
+    },
+    {
+      "name": "irqCount",
+      "bits": 1,
+      "description": "IRQ 计数允许（命令 13 位 7）"
+    },
+    {
+      "name": "irqLow",
+      "bits": 8,
+      "description": "IRQ 计数器低 8 位"
+    },
+    {
+      "name": "irqHigh",
+      "bits": 8,
+      "description": "IRQ 计数器高 8 位"
+    }
+  ],
+  "circuits": [
+    {
+      "id": "audio",
+      "type": "sunsoft-5b"
+    }
+  ],
+  "nametable": "header"
+}
